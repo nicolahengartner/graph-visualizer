@@ -63,23 +63,28 @@ src/styles/          Theme + Layout
 Ein Algorithmus ist eine Generator-Funktion:
 
 ```python
-def bfs(graph: Graph, start: int) -> Iterator[dict]: ...   # mit Startknoten
-def kruskal(graph: Graph) -> Iterator[dict]: ...           # ohne Startknoten
+def bfs(graph: Graph, start: int) -> Iterator[Event | list[Event]]: ...   # mit Startknoten
+def kruskal(graph: Graph) -> Iterator[Event | list[Event]]: ...           # ohne Startknoten
 ```
 
-`Graph` (aus `algorithms/graph.py`):
-- `graph.nodes`: Liste der Knoten-IDs (`int`)
-- `graph.edges`: Liste von `Edge(id, u, v, weight)`
-- `graph.neighbors(u)`: Liste von `(v, edge)`
+`Graph` (aus `algorithms/graph.py`, nur lesen):
+- `graph.nodes`: Knoten-IDs (`int`), sortiert
+- `graph.edges`: alle `Edge(id, u, v, weight)`, sortiert nach id
+- `graph.neighbors(u)`: Liste von `(v, edge)`, sortiert nach `v`
+- `graph.edge(id)`, `graph.has_node(n)`, `graph.has_edge(id)`, `edge.other(n)`
 - `graph.directed`, `graph.weighted`: `bool`. Ungewichtet heisst, alle Gewichte sind `1`.
 
-Ungerichtete Kanten haben in beiden Richtungen **dieselbe Kanten-ID**.
+Ungerichtete Kanten erscheinen in `neighbors` auf beiden Seiten als **dasselbe `Edge`-Objekt
+(gleiche id)**.
 
 ### Ausgabe
 
-Jedes Event ist ein `dict` mit `"type"`. In `algorithms/events.py` gibt es dafür Hilfsfunktionen
-(z.B. `yield visit(u)`). Jedes Event darf zusätzlich ein Feld `note: str` haben
-(Erklärung im Log), z.B. `visit(u, note="dequeue 3")`.
+Jedes Event ist ein `dict` mit `"type"`. Dafür gibt es Funktionen in `algorithms/events.py`
+(z.B. `yield visit(u)`). Jede nimmt optional `note=` (Erklärung im Log). Kanten dürfen als
+`Edge` oder als id übergeben werden.
+
+**Schritte:** Ein geyieldetes Event ist ein Animationsschritt. Eine geyieldete **Liste** von Events
+ist **ein** Schritt, z.B. `yield [select_edge(e), discover(v), set_label(v, d)]`.
 
 | type | Felder | Bedeutung / Darstellung |
 |---|---|---|
@@ -89,7 +94,7 @@ Jedes Event ist ein `dict` mit `"type"`. In `algorithms/events.py` gibt es dafü
 | `select_edge` | `edge` | Kante gehört zum Ergebnis (Suchbaum, MST, Kürzeste-Wege-Baum) |
 | `deselect_edge` | `edge` | Kante fliegt wieder raus (z.B. Dijkstra findet besseren Vorgänger) |
 | `reject_edge` | `edge` | Kante verworfen (z.B. Kruskal: würde Zyklus bilden) |
-| `set_label` | `node`, `value` | Wert am Knoten (Distanz, Zeitstempel …). `None` = ∞ |
+| `set_label` | `node`, `value` | Wert am Knoten (Zahl, String oder `None` = ∞) |
 
 Reserviert (folgt mit dem jeweiligen Algorithmus):
 - `set_group` (`node`, `group`): Komponenten einfärben (Borůvka, Kruskal)
@@ -100,9 +105,19 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 - Events beschreiben **Änderungen**. Das Frontend berechnet daraus einen Snapshot pro Schritt
   (deshalb ist "Schritt zurück" trivial).
 - Unendlich immer als `None`, **nie** `float('inf')` (wird zu `Infinity`, das ist kein gültiges JSON).
-- Der Runner liefert `{"ok": true, "events": [...]}` oder `{"ok": false, "error": "<Traceback>"}`.
-- Schutz: Timeout und maximale Anzahl Events. Endlosschleifen frieren die Seite nicht ein.
-- Neuer Algorithmus = eine Datei in `python/algorithms/` + Eintrag in `registry.py` + Test.
+- `runner.run(id, graph_json, start)` liefert `{"ok": true, "steps": [[event, ...], ...]}` oder
+  `{"ok": false, "error": "...", "traceback": "..."}` (Traceback beginnt im Algorithmus).
+- Jedes Event wird validiert (Typ, Felder, Knoten/Kante existiert). Fehler nennen den Schritt.
+- Schutz: max. 20'000 Events (`MAX_EVENTS`), im Browser zusätzlich ein Timeout.
+
+### Neuen Algorithmus hinzufügen
+
+1. `python/algorithms/<name>.py`: Generator-Funktion (Vorlage: `bfs.py`)
+2. In `registry.py` importieren und `Algorithm(...)` eintragen
+   (`needs_start`, `supports_directed=False` für MST-Algorithmen)
+3. `python/tests/test_<name>.py` mit den Helfern aus `tests/helpers.py`
+   (`make_graph`, `run_steps`, `flatten`, `visited_nodes`, `final_labels`, `selected_edges`, ...)
+4. `.venv\Scripts\python -m pytest`
 
 ## Phasen
 
@@ -110,7 +125,7 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 - [x] 1: Graph-Modell, SVG-Renderer, Editor (Maus), Schalter gerichtet/gewichtet
       (Ziehen = Kante, Shift + Ziehen = verschieben; Graph wird im localStorage gespeichert)
 - [x] 2: Zufallsgenerator, Leeren (Schalter "Connected": zusammenhängend bzw. gerichtet von 0 aus erreichbar)
-- [ ] 3: Python-Infrastruktur + BFS + Tests
+- [x] 3: Python-Infrastruktur + BFS + Tests
 - [ ] 4: Pyodide-Bridge (Worker, Laden, Fehler, Timeout)
 - [ ] 5: Player (Snapshots, Play/Pause, Schritte, Speed), BFS animiert
 - [ ] 6: Feinschliff, README mit Screenshot
