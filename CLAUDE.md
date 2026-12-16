@@ -118,6 +118,16 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 3. `python/tests/test_<name>.py` mit den Helfern aus `tests/helpers.py`
    (`make_graph`, `run_steps`, `flatten`, `visited_nodes`, `final_labels`, `selected_edges`, ...)
 4. `.venv\Scripts\python -m pytest`
+5. Im Browser testen: `npm run dev`. Beim Speichern einer `.py`-Datei lädt die Seite neu
+   (der Graph bleibt dank localStorage erhalten). Syntaxfehler erscheinen im Event-Log.
+
+### Pyodide
+
+- Läuft in einem Web Worker (`src/python/worker.ts`), geladen vom jsDelivr-CDN.
+  Version `314.0.8` (Python 3.14), muss mit `package.json` übereinstimmen (dort nur für Typen).
+- Die `.py`-Dateien aus `python/algorithms/` bündelt Vite als Text in den Worker; der Worker
+  schreibt sie nach `/home/pyodide/algorithms/` ins virtuelle Dateisystem.
+- `src/python/bridge.ts`: Timeout 10 s, danach wird der Worker neu gestartet.
 
 ## Phasen
 
@@ -126,7 +136,7 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
       (Ziehen = Kante, Shift + Ziehen = verschieben; Graph wird im localStorage gespeichert)
 - [x] 2: Zufallsgenerator, Leeren (Schalter "Connected": zusammenhängend bzw. gerichtet von 0 aus erreichbar)
 - [x] 3: Python-Infrastruktur + BFS + Tests
-- [ ] 4: Pyodide-Bridge (Worker, Laden, Fehler, Timeout)
+- [x] 4: Pyodide-Bridge (Worker, Laden, Fehler, Timeout 10 s, Startknoten-Auswahl, Event-Log)
 - [ ] 5: Player (Snapshots, Play/Pause, Schritte, Speed), BFS animiert
 - [ ] 6: Feinschliff, README mit Screenshot
 - [ ] 7+: Nicolas Algorithmen: DFS → Dijkstra → Prim → Kruskal → Borůvka → Floyd-Warshall

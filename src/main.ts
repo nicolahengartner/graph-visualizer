@@ -3,10 +3,14 @@ import { Editor } from "./editor/editor";
 import { WeightEditor } from "./editor/weightEditor";
 import { Graph } from "./model/graph";
 import { autoSave, loadSavedGraph } from "./model/storage";
+import { PythonBridge } from "./python/bridge";
 import { SvgRenderer } from "./render/svgRenderer";
+import { AlgorithmControls } from "./ui/algorithmControls";
 import { byId } from "./ui/dom";
+import { EventLog } from "./ui/eventLog";
 import { bindGeneratorControls } from "./ui/generatorControls";
 import { bindGraphControls } from "./ui/graphControls";
+import { showPythonStatus } from "./ui/statusBadge";
 
 const svg = byId<SVGSVGElement>("canvas");
 const canvasWrap = byId("canvas-wrap");
@@ -49,3 +53,11 @@ autoSave(graph);
 bindGraphControls(graph);
 bindGeneratorControls(graph, svg);
 requestRender();
+
+// Python: Pyodide loads in a worker in the background while the editor is usable.
+const bridge = new PythonBridge((status) => {
+  showPythonStatus(status);
+  algorithmControls.setStatus(status);
+});
+const algorithmControls = new AlgorithmControls(graph, bridge, new EventLog());
+bridge.start();

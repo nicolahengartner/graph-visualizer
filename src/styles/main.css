@@ -495,3 +495,114 @@ kbd {
   border: none;
   border-top: 1px solid var(--border);
 }
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Python status ---------- */
+
+.status[data-state="loading"] .status-dot,
+.status[data-state="running"] .status-dot {
+  background: var(--state-discovered);
+  box-shadow: 0 0 8px var(--state-discovered);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+.status[data-state="error"] {
+  border-color: var(--state-error);
+  color: var(--state-error);
+}
+
+.status[data-state="error"] .status-dot {
+  background: var(--state-error);
+  box-shadow: 0 0 8px var(--state-error);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* ---------- Event log entries ---------- */
+
+.log-header {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+
+.log-step {
+  display: flex;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.log-index {
+  flex: none;
+  min-width: 2.5em;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.log-events {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.log-event {
+  color: var(--text);
+}
+
+.log-event[data-type="visit"] {
+  color: var(--state-visited);
+}
+
+.log-event[data-type="discover"] {
+  color: var(--state-discovered);
+}
+
+.log-event[data-type="consider"] {
+  color: var(--state-considered);
+}
+
+.log-event[data-type="select_edge"],
+.log-event[data-type="deselect_edge"] {
+  color: var(--state-selected);
+}
+
+.log-event[data-type="reject_edge"] {
+  color: var(--text-muted);
+}
+
+.log-note {
+  margin-left: 8px;
+  color: var(--text-faint);
+}
+
+.log-note::before {
+  content: "· ";
+}
+
+.log-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: var(--radius);
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--state-error);
+}
+
+.log-error-title {
+  white-space: pre-wrap;
+  font-weight: 600;
+}
+
+.log-traceback {
+  margin: 8px 0 0;
+  overflow-x: auto;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: pre;
+}

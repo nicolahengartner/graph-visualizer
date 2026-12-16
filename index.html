@@ -17,9 +17,9 @@
             <p class="brand-sub">Algorithms in Python · running in your browser via Pyodide</p>
           </div>
         </div>
-        <div class="status" id="status">
+        <div class="status" id="status" data-state="loading" role="status">
           <span class="status-dot"></span>
-          <span id="status-text">Ready</span>
+          <span id="status-text">Loading Python…</span>
         </div>
       </header>
 
@@ -66,9 +66,13 @@
 
         <section class="panel">
           <h2 class="panel-title">Algorithm</h2>
-          <select class="select" id="algorithm-select" disabled>
-            <option>BFS</option>
+          <select class="select" id="algorithm-select" aria-label="Algorithm" disabled>
+            <option>Loading…</option>
           </select>
+          <div class="field" id="start-field">
+            <label class="field-row" for="start-select">Start node</label>
+            <select class="select" id="start-select" disabled></select>
+          </div>
           <button class="btn btn-primary btn-block" id="btn-run" disabled>Run</button>
         </section>
 
