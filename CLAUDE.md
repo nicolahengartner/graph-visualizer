@@ -137,6 +137,8 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 - [x] 2: Zufallsgenerator, Leeren (Schalter "Connected": zusammenhängend bzw. gerichtet von 0 aus erreichbar)
 - [x] 3: Python-Infrastruktur + BFS + Tests
 - [x] 4: Pyodide-Bridge (Worker, Laden, Fehler, Timeout 10 s, Startknoten-Auswahl, Event-Log)
-- [ ] 5: Player (Snapshots, Play/Pause, Schritte, Speed), BFS animiert
+- [x] 5: Player (Snapshots, Play/Pause, Schritte, Speed), BFS animiert
+      (während der Wiedergabe ist der Graph gesperrt, nur Shift + Ziehen erlaubt; jede andere
+      Änderung beendet die Wiedergabe. Tasten: Leertaste, ←/→, Home/End; Klick im Log springt)
 - [ ] 6: Feinschliff, README mit Screenshot
 - [ ] 7+: Nicolas Algorithmen: DFS → Dijkstra → Prim → Kruskal → Borůvka → Floyd-Warshall

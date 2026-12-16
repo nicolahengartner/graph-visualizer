@@ -606,3 +606,48 @@ kbd {
   font-size: 11px;
   white-space: pre;
 }
+
+/* ---------- Playback controls ---------- */
+
+.btn-small {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.icon-btn .icon-pause,
+.icon-btn.is-playing .icon-play {
+  display: none;
+}
+
+.icon-btn.is-playing .icon-pause {
+  display: block;
+}
+
+.swatch-active {
+  border-color: var(--state-visited);
+  background: var(--state-visited);
+  box-shadow: 0 0 6px var(--state-visited);
+}
+
+.swatch-label {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------- Log: current step ---------- */
+
+.log-step {
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.log-step:hover {
+  background: var(--surface-2);
+}
+
+.log-step.is-current {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}

@@ -3,6 +3,7 @@ import { Editor } from "./editor/editor";
 import { WeightEditor } from "./editor/weightEditor";
 import { Graph } from "./model/graph";
 import { autoSave, loadSavedGraph } from "./model/storage";
+import { Player, type PlayerState } from "./player/player";
 import { PythonBridge } from "./python/bridge";
 import { SvgRenderer } from "./render/svgRenderer";
 import { AlgorithmControls } from "./ui/algorithmControls";
@@ -10,11 +11,15 @@ import { byId } from "./ui/dom";
 import { EventLog } from "./ui/eventLog";
 import { bindGeneratorControls } from "./ui/generatorControls";
 import { bindGraphControls } from "./ui/graphControls";
+import { PlaybackControls } from "./ui/playbackControls";
 import { showPythonStatus } from "./ui/statusBadge";
 
 const svg = byId<SVGSVGElement>("canvas");
 const canvasWrap = byId("canvas-wrap");
 const hint = byId("canvas-hint");
+const playbackBanner = byId("playback-banner");
+
+// ---------- Graph ----------
 
 const graph = new Graph();
 const saved = loadSavedGraph();
@@ -25,6 +30,9 @@ if (saved) {
     // Ignore an unreadable saved graph and start empty.
   }
 }
+autoSave(graph);
+
+// ---------- Rendering ----------
 
 const renderer = new SvgRenderer(svg);
 
@@ -35,10 +43,12 @@ function requestRender(): void {
   frameRequested = true;
   requestAnimationFrame(() => {
     frameRequested = false;
-    renderer.render(graph, editor.view);
+    renderer.render(graph, editor.view, player.loaded ? player.state.snapshot : null);
     hint.hidden = graph.nodeCount > 0;
   });
 }
+
+// ---------- Editing ----------
 
 const editor = new Editor({
   graph,
@@ -47,17 +57,53 @@ const editor = new Editor({
   labelPosition: (id) => renderer.edgeLabelPosition(id),
   requestRender,
 });
-
-graph.subscribe(requestRender);
-autoSave(graph);
 bindGraphControls(graph);
 bindGeneratorControls(graph, svg);
-requestRender();
 
-// Python: Pyodide loads in a worker in the background while the editor is usable.
+// ---------- Playback ----------
+
+const log = new EventLog((stepCount) => {
+  player.pause();
+  player.seek(stepCount);
+});
+
+const player = new Player((state: PlayerState) => {
+  const active = state.total > 0;
+  editor.locked = active;
+  playbackBanner.hidden = !active;
+  playbackControls.update(state);
+  log.highlight(state.index);
+  requestRender();
+});
+const playbackControls = new PlaybackControls(player);
+playbackControls.update(player.state);
+
+/** Leaves playback mode, so the graph can be edited again. */
+function stopPlayback(message: string): void {
+  if (!player.loaded) return;
+  player.unload();
+  log.showMessage(message);
+}
+
+byId("btn-edit").addEventListener("click", () => stopPlayback("Edit the graph, then run an algorithm again."));
+
+graph.subscribe((change) => {
+  // Moving nodes keeps the run; any other change makes its steps invalid.
+  if (change === "structure") stopPlayback("The graph changed. Run the algorithm again.");
+  requestRender();
+});
+
+// ---------- Python ----------
+
+// Pyodide loads in a worker in the background while the editor is usable.
 const bridge = new PythonBridge((status) => {
   showPythonStatus(status);
   algorithmControls.setStatus(status);
 });
-const algorithmControls = new AlgorithmControls(graph, bridge, new EventLog());
+const algorithmControls = new AlgorithmControls(graph, bridge, log, (steps) => {
+  player.load(steps);
+  player.play();
+});
 bridge.start();
+
+requestRender();

@@ -28,11 +28,11 @@
   transform-origin: center;
   animation: node-pop 180ms ease-out;
   transition:
-    fill var(--transition),
-    stroke var(--transition);
+    fill var(--state-transition),
+    stroke var(--state-transition);
 }
 
-.node:hover .node-body {
+.canvas:not(.is-locked) .node:hover .node-body {
   stroke: var(--text-muted);
 }
 
@@ -80,11 +80,11 @@
   stroke-width: 2;
   pointer-events: none; /* .edge-hit receives the pointer */
   transition:
-    stroke var(--transition),
-    stroke-width var(--transition);
+    stroke var(--state-transition),
+    stroke-width var(--state-transition);
 }
 
-.edge:hover .edge-line {
+.canvas:not(.is-locked) .edge:hover .edge-line {
   stroke: var(--text-muted);
 }
 
@@ -155,4 +155,93 @@
 /* The big hint on the empty canvas already explains everything. */
 .canvas-hint:not([hidden]) ~ .canvas-help {
   display: none;
+}
+
+/* ---------- Locked (playback) ---------- */
+
+.canvas.is-locked .node,
+.canvas.is-locked .edge,
+.canvas.is-locked .edge-weight {
+  cursor: default;
+}
+
+.canvas.is-locked.is-shift .node {
+  cursor: move;
+}
+
+.canvas.is-locked ~ .canvas-help {
+  display: none;
+}
+
+/* ---------- Algorithm states (set by SvgRenderer from the player's snapshot) ---------- */
+
+.node[data-state="discovered"] .node-body {
+  stroke: var(--state-discovered);
+  fill: color-mix(in srgb, var(--state-discovered) 16%, var(--node-fill));
+}
+
+.node[data-state="visited"] .node-body {
+  stroke: var(--state-visited);
+  fill: color-mix(in srgb, var(--state-visited) 28%, var(--node-fill));
+}
+
+.node.is-active .node-body {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px var(--state-visited));
+}
+
+.node-badge {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.edge[data-state="selected"] .edge-line {
+  stroke: var(--state-selected);
+  stroke-width: 3.5;
+}
+
+.edge[data-state="rejected"] .edge-line {
+  stroke: var(--state-rejected);
+  stroke-dasharray: 5 5;
+  opacity: 0.7;
+}
+
+.edge.is-considered .edge-line {
+  stroke: var(--state-considered);
+  stroke-width: 4;
+}
+
+/* ---------- Playback banner ---------- */
+
+/* Bottom center: the help line is hidden during playback, and generated
+   graphs keep that area free. */
+.playback-banner {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-2) 90%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.playback-banner .btn {
+  border-radius: 999px;
 }

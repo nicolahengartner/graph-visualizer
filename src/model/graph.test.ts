@@ -77,7 +77,10 @@ describe("change notification", () => {
     g.addEdge(0, 1); // duplicate
     expect(listener).not.toHaveBeenCalled();
     g.moveNode(0, 5, 5);
-    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenLastCalledWith("layout");
+    g.setWeight(0, 3);
+    expect(listener).toHaveBeenLastCalledWith("structure");
+    expect(listener).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -1,4 +1,6 @@
+import { formatLabel } from "../model/events";
 import type { EdgeId, Graph, GraphEdge, NodeId } from "../model/graph";
+import type { Snapshot } from "../player/snapshot";
 import { edgeGeometry, formatWeight, type Point } from "./geometry";
 
 export const NODE_RADIUS = 18;
@@ -18,6 +20,8 @@ export interface ViewState {
 interface NodeElements {
   group: SVGGElement;
   label: SVGTextElement;
+  /** Algorithm label below the node, e.g. its distance. */
+  badge: SVGTextElement;
 }
 
 interface EdgeElements {
@@ -65,15 +69,19 @@ export class SvgRenderer {
     return this.labelPositions.get(id);
   }
 
-  render(graph: Graph, view: ViewState): void {
+  /**
+   * Draws the graph. `algorithm` is the state of an algorithm run being
+   * played back, or null in editing mode.
+   */
+  render(graph: Graph, view: ViewState, algorithm: Snapshot | null = null): void {
     this.svg.classList.toggle("is-directed", graph.directed);
     this.svg.classList.toggle("is-weighted", graph.weighted);
-    this.renderEdges(graph, view);
-    this.renderNodes(graph, view);
+    this.renderEdges(graph, view, algorithm);
+    this.renderNodes(graph, view, algorithm);
     this.renderPreview(graph, view);
   }
 
-  private renderNodes(graph: Graph, view: ViewState): void {
+  private renderNodes(graph: Graph, view: ViewState, algorithm: Snapshot | null): void {
     const alive = new Set<NodeId>();
     for (const node of graph.nodes) {
       alive.add(node.id);
@@ -88,6 +96,12 @@ export class SvgRenderer {
         view.selection?.kind === "node" && view.selection.id === node.id,
       );
       els.group.classList.toggle("is-drop-target", view.dropTarget === node.id);
+
+      setState(els.group, algorithm?.nodes.get(node.id));
+      els.group.classList.toggle("is-active", algorithm?.active.has(node.id) ?? false);
+      const hasLabel = algorithm?.labels.has(node.id) ?? false;
+      els.badge.textContent = hasLabel ? formatLabel(algorithm!.labels.get(node.id)!) : "";
+      els.badge.setAttribute("visibility", hasLabel ? "visible" : "hidden");
     }
     removeStale(this.nodeEls, alive);
   }
@@ -97,11 +111,12 @@ export class SvgRenderer {
     group.appendChild(svgEl("circle", { class: "node-body", r: NODE_RADIUS }));
     const label = group.appendChild(svgEl("text", { class: "node-label" }));
     label.textContent = String(id);
+    const badge = group.appendChild(svgEl("text", { class: "node-badge", y: NODE_RADIUS + 13 }));
     this.nodeLayer.appendChild(group);
-    return { group, label };
+    return { group, label, badge };
   }
 
-  private renderEdges(graph: Graph, view: ViewState): void {
+  private renderEdges(graph: Graph, view: ViewState, algorithm: Snapshot | null): void {
     const alive = new Set<EdgeId>();
     for (const edge of graph.edges) {
       const source = graph.getNode(edge.source);
@@ -135,6 +150,8 @@ export class SvgRenderer {
         "is-selected",
         view.selection?.kind === "edge" && view.selection.id === edge.id,
       );
+      setState(els.group, algorithm?.edges.get(edge.id));
+      els.group.classList.toggle("is-considered", algorithm?.considered.has(edge.id) ?? false);
     }
     removeStale(this.edgeEls, alive);
     for (const id of this.labelPositions.keys()) {
@@ -187,6 +204,12 @@ export class SvgRenderer {
     marker.appendChild(svgEl("path", { d: `M0,0 L${ARROW_LENGTH},5 L0,10 z`, fill: "context-stroke" }));
     defs.appendChild(marker);
   }
+}
+
+/** Sets or removes the `data-state` attribute that CSS colors elements by. */
+function setState(el: Element, state: string | undefined): void {
+  if (state) el.setAttribute("data-state", state);
+  else el.removeAttribute("data-state");
 }
 
 function removeStale<K>(elements: Map<K, { group: SVGGElement }>, alive: Set<K>): void {

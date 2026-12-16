@@ -47,4 +47,6 @@
   --radius: 10px;
   --radius-lg: 14px;
   --transition: 160ms ease;
+  /* Color changes of nodes and edges. Shortened by the player at high speeds. */
+  --state-transition: 160ms ease;
 }

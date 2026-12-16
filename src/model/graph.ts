@@ -22,7 +22,14 @@ export interface SerializedGraph {
   edges: { id: EdgeId; source: NodeId; target: NodeId; weight: number }[];
 }
 
-type Listener = () => void;
+/**
+ * What kind of change happened:
+ * - "layout": only node positions changed (the graph is the same for algorithms)
+ * - "structure": nodes, edges, weights or graph properties changed
+ */
+export type GraphChange = "layout" | "structure";
+
+type Listener = (change: GraphChange) => void;
 
 /**
  * Editable graph model. Every mutation notifies subscribers, which re-render
@@ -98,7 +105,7 @@ export class Graph {
     if (!node || (node.x === x && node.y === y)) return;
     node.x = x;
     node.y = y;
-    this.emit();
+    this.emit("layout");
   }
 
   /** Removes the node and all edges touching it. */
@@ -223,8 +230,8 @@ export class Graph {
     return graph;
   }
 
-  private emit(): void {
-    for (const listener of this.listeners) listener();
+  private emit(change: GraphChange = "structure"): void {
+    for (const listener of this.listeners) listener(change);
   }
 }
 

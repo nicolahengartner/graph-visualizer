@@ -1,4 +1,4 @@
-import type { AlgorithmInfo, RunResult } from "../model/events";
+import type { AlgorithmInfo, RunResult, Step } from "../model/events";
 import type { Graph } from "../model/graph";
 import type { PythonBridge, PythonStatus } from "../python/bridge";
 import { byId } from "./dom";
@@ -6,7 +6,7 @@ import type { EventLog } from "./eventLog";
 
 /**
  * The "Algorithm" panel: algorithm and start node selection, and the Run button.
- * `onResult` receives successful runs (the player takes over in phase 5).
+ * Successful runs are handed to `onSteps` (the player).
  */
 export class AlgorithmControls {
   private readonly select = byId<HTMLSelectElement>("algorithm-select");
@@ -20,6 +20,7 @@ export class AlgorithmControls {
     private readonly graph: Graph,
     private readonly bridge: PythonBridge,
     private readonly log: EventLog,
+    private readonly onSteps: (steps: Step[]) => void,
   ) {
     this.select.addEventListener("change", () => this.update());
     this.runButton.addEventListener("click", () => void this.run());
@@ -91,7 +92,11 @@ export class AlgorithmControls {
     const start = algorithm.needsStart ? Number(this.startSelect.value) : null;
     this.log.showMessage(`Running ${algorithm.name}…`);
     const result: RunResult = await this.bridge.run(algorithm.id, this.graph.toJSON(), start);
-    if (result.ok) this.log.showSteps(algorithm.name, result.steps);
-    else this.log.showError(result.error, result.traceback);
+    if (result.ok) {
+      this.log.showSteps(algorithm.name, result.steps);
+      this.onSteps(result.steps);
+    } else {
+      this.log.showError(result.error, result.traceback);
+    }
   }
 }

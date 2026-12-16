@@ -37,7 +37,7 @@ export interface EditorOptions {
  */
 export class Editor {
   private gesture: Gesture | null = null;
-  private _enabled = true;
+  private _locked = false;
 
   readonly view: ViewState = { selection: null, edgePreview: null, dropTarget: null };
 
@@ -62,30 +62,35 @@ export class Editor {
     });
   }
 
-  /** Disabled while an algorithm is being played back (later phases). */
-  set enabled(value: boolean) {
-    this._enabled = value;
-    if (!value) {
+  /**
+   * Locked while an algorithm run is played back: the graph must not change,
+   * so only moving nodes (Shift + drag) is allowed.
+   */
+  set locked(value: boolean) {
+    if (this._locked === value) return;
+    this._locked = value;
+    if (value) {
       this.cancelGesture();
       this.select(null);
       this.options.weightEditor.close();
     }
-    this.options.svg.classList.toggle("is-locked", !value);
+    this.options.svg.classList.toggle("is-locked", value);
   }
 
-  get enabled(): boolean {
-    return this._enabled;
+  get locked(): boolean {
+    return this._locked;
   }
 
   // ---------- Pointer ----------
 
   private onPointerDown(e: PointerEvent): void {
-    if (!this._enabled || e.button !== 0) return;
+    if (e.button !== 0) return;
     // A click while the weight input is open only closes it (via blur).
     if (this.options.weightEditor.isOpen) return;
     const point = this.toCanvas(e);
 
     const nodeId = hitNodeId(e.target);
+    if (this._locked && nodeId === null) return;
     if (nodeId !== null) {
       const node = this.options.graph.getNode(nodeId)!;
       this.gesture = {
@@ -122,6 +127,8 @@ export class Editor {
         if (e.shiftKey) {
           this.gesture = { kind: "move-node", node: gesture.node, offset: gesture.offset };
           this.moveNode(gesture.node, point, gesture.offset);
+        } else if (this._locked) {
+          this.gesture = null;
         } else {
           this.gesture = { kind: "draw-edge", from: gesture.node };
           this.updateEdgePreview(gesture.node, point);
@@ -154,7 +161,7 @@ export class Editor {
         break;
 
       case "press-node":
-        this.select({ kind: "node", id: gesture.node });
+        if (!this._locked) this.select({ kind: "node", id: gesture.node });
         break;
 
       case "draw-edge": {
@@ -170,7 +177,7 @@ export class Editor {
   }
 
   private onDoubleClick(e: MouseEvent): void {
-    if (!this._enabled) return;
+    if (this._locked) return;
     const edgeId = hitEdgeId(e.target);
     if (edgeId === null) return;
     const { graph, weightEditor } = this.options;
@@ -191,7 +198,7 @@ export class Editor {
 
   private onContextMenu(e: MouseEvent): void {
     e.preventDefault();
-    if (!this._enabled) return;
+    if (this._locked) return;
     const { graph } = this.options;
     const nodeId = hitNodeId(e.target);
     if (nodeId !== null) {
@@ -206,7 +213,7 @@ export class Editor {
 
   private onKeyDown(e: KeyboardEvent): void {
     if (e.key === "Shift") this.options.svg.classList.add("is-shift");
-    if (!this._enabled || isTypingTarget(e.target)) return;
+    if (this._locked || isTypingTarget(e.target)) return;
 
     if (e.key === "Delete" || e.key === "Backspace") {
       this.deleteSelection();
