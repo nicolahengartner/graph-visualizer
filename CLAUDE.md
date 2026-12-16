@@ -118,7 +118,8 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 3. `python/tests/test_<name>.py` mit den Helfern aus `tests/helpers.py`
    (`make_graph`, `run_steps`, `flatten`, `visited_nodes`, `final_labels`, `selected_edges`, ...)
 4. `.venv\Scripts\python -m pytest`
-5. Im Browser testen: `npm run dev`. Beim Speichern einer `.py`-Datei lädt die Seite neu
+5. In `README.md` die Status-Tabelle der Algorithmen aktualisieren
+6. Im Browser testen: `npm run dev`. Beim Speichern einer `.py`-Datei lädt die Seite neu
    (der Graph bleibt dank localStorage erhalten). Syntaxfehler erscheinen im Event-Log.
 
 ### Pyodide
@@ -140,5 +141,7 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 - [x] 5: Player (Snapshots, Play/Pause, Schritte, Speed), BFS animiert
       (während der Wiedergabe ist der Graph gesperrt, nur Shift + Ziehen erlaubt; jede andere
       Änderung beendet die Wiedergabe. Tasten: Leertaste, ←/→, Home/End; Klick im Log springt)
-- [ ] 6: Feinschliff, README mit Screenshot
+- [x] 6: Feinschliff, README mit Screenshot (`docs/screenshot.png`), Link-Vorschau
+      (`public/og-image.png`), Beispielgraph beim ersten Besuch, GitHub-Link, Hinweis bei
+      `supports_directed=False`, reduzierte Bewegung
 - [ ] 7+: Nicolas Algorithmen: DFS → Dijkstra → Prim → Kruskal → Borůvka → Floyd-Warshall

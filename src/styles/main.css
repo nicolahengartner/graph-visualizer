@@ -651,3 +651,70 @@ kbd {
   border-left-color: var(--accent);
   background: var(--accent-soft);
 }
+
+.hint {
+  color: var(--state-discovered);
+  font-size: 12px;
+}
+
+/* ---------- Top bar actions ---------- */
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-link {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+  transition:
+    color var(--transition),
+    border-color var(--transition);
+}
+
+.icon-link:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.icon-link svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.status {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

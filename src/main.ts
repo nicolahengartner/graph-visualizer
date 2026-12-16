@@ -1,6 +1,7 @@
 import "./styles/main.css";
 import { Editor } from "./editor/editor";
 import { WeightEditor } from "./editor/weightEditor";
+import { generateRandomGraph, seededRandom } from "./generator/random";
 import { Graph } from "./model/graph";
 import { autoSave, loadSavedGraph } from "./model/storage";
 import { Player, type PlayerState } from "./player/player";
@@ -19,18 +20,40 @@ const canvasWrap = byId("canvas-wrap");
 const hint = byId("canvas-hint");
 const playbackBanner = byId("playback-banner");
 
+/** Seed of the example graph shown on the first visit. */
+const DEMO_SEED = 2;
+
 // ---------- Graph ----------
 
 const graph = new Graph();
-const saved = loadSavedGraph();
-if (saved) {
-  try {
-    graph.load(saved);
-  } catch {
-    // Ignore an unreadable saved graph and start empty.
-  }
+if (!restoreSavedGraph()) {
+  // First visit: start with a small example instead of an empty canvas.
+  const { width, height } = svg.getBoundingClientRect();
+  graph.load(
+    generateRandomGraph({
+      nodeCount: 10,
+      density: 0.3,
+      directed: false,
+      weighted: false,
+      connected: true,
+      width,
+      height,
+      random: seededRandom(DEMO_SEED),
+    }),
+  );
 }
 autoSave(graph);
+
+function restoreSavedGraph(): boolean {
+  const saved = loadSavedGraph();
+  if (!saved) return false;
+  try {
+    graph.load(saved);
+    return true;
+  } catch {
+    return false; // unreadable saved graph
+  }
+}
 
 // ---------- Rendering ----------
 

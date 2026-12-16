@@ -13,6 +13,7 @@ export class AlgorithmControls {
   private readonly startField = byId("start-field");
   private readonly startSelect = byId<HTMLSelectElement>("start-select");
   private readonly runButton = byId<HTMLButtonElement>("btn-run");
+  private readonly hint = byId("algorithm-hint");
   private algorithms: AlgorithmInfo[] = [];
   private status: PythonStatus = { state: "loading" };
 
@@ -55,11 +56,16 @@ export class AlgorithmControls {
 
   private update(): void {
     const ready = this.status.state === "ready";
+    const algorithm = this.selected;
+    const blocked = algorithm !== undefined && !algorithm.supportsDirected && this.graph.directed;
+
     this.select.disabled = !ready || this.algorithms.length === 0;
-    this.startField.hidden = !(this.selected?.needsStart ?? true);
+    this.startField.hidden = !(algorithm?.needsStart ?? true);
     this.startSelect.disabled = !ready || this.graph.nodeCount === 0;
-    this.runButton.disabled = !ready || !this.selected;
+    this.runButton.disabled = !ready || !algorithm || blocked;
     this.runButton.textContent = this.status.state === "running" ? "Running…" : "Run";
+    this.hint.hidden = !blocked;
+    this.hint.textContent = blocked ? `${algorithm.name} needs an undirected graph. Turn off "Directed".` : "";
   }
 
   /** Keeps the start node list in sync with the graph, preserving the choice if possible. */
