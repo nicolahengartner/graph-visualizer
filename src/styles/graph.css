@@ -1,0 +1,158 @@
+/* Graph elements drawn by SvgRenderer. */
+
+.canvas {
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+
+.canvas.is-locked {
+  cursor: default;
+}
+
+/* ---------- Nodes ---------- */
+
+.node {
+  cursor: pointer;
+}
+
+.canvas.is-shift .node {
+  cursor: move;
+}
+
+.node-body {
+  fill: var(--node-fill);
+  stroke: var(--node-stroke);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-pop 180ms ease-out;
+  transition:
+    fill var(--transition),
+    stroke var(--transition);
+}
+
+.node:hover .node-body {
+  stroke: var(--text-muted);
+}
+
+.node.is-selected .node-body {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+
+.node.is-drop-target .node-body {
+  stroke: var(--accent);
+  fill: var(--accent-soft);
+}
+
+.node-label {
+  fill: var(--node-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+@keyframes node-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* ---------- Edges ---------- */
+
+.edge {
+  cursor: pointer;
+}
+
+.edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.edge-line {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 2;
+  pointer-events: none; /* .edge-hit receives the pointer */
+  transition:
+    stroke var(--transition),
+    stroke-width var(--transition);
+}
+
+.edge:hover .edge-line {
+  stroke: var(--text-muted);
+}
+
+.edge.is-selected .edge-line {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.edge-weight {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  /* Outline in the background color keeps the label readable on top of the line. */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  cursor: text;
+}
+
+.canvas:not(.is-weighted) .edge-weight {
+  display: none;
+}
+
+.edge-preview {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  pointer-events: none;
+}
+
+/* ---------- Weight input ---------- */
+
+.weight-input {
+  position: absolute;
+  width: 64px;
+  padding: 4px 6px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface-3);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: center;
+}
+
+.weight-input.is-invalid {
+  border-color: var(--state-error);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+/* ---------- Help line ---------- */
+
+.canvas-help {
+  position: absolute;
+  bottom: 10px;
+  left: 14px;
+  color: var(--text-faint);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* The big hint on the empty canvas already explains everything. */
+.canvas-hint:not([hidden]) ~ .canvas-help {
+  display: none;
+}

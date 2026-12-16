@@ -105,7 +105,7 @@
       </aside>
 
       <main class="stage">
-        <div class="canvas-wrap">
+        <div class="canvas-wrap" id="canvas-wrap">
           <svg id="canvas" class="canvas" aria-label="Graph canvas">
             <defs>
               <pattern id="grid-dots" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -116,9 +116,14 @@
           </svg>
           <div class="canvas-hint" id="canvas-hint">
             <p><kbd>Click</kbd> to add a node</p>
-            <p><kbd>Drag</kbd> between nodes to add an edge</p>
+            <p><kbd>Drag</kbd> from a node to another to add an edge</p>
+            <p><kbd>Shift</kbd> + <kbd>Drag</kbd> to move a node</p>
             <p><kbd>Double-click</kbd> an edge to set its weight</p>
+            <p><kbd>Del</kbd> or <kbd>Right-click</kbd> to delete</p>
           </div>
+          <p class="canvas-help">
+            Drag: edge · Shift + Drag: move · Double-click edge: weight · Del / Right-click: delete
+          </p>
         </div>
 
         <section class="log">

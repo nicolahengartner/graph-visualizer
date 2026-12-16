@@ -107,7 +107,8 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 ## Phasen
 
 - [x] 0: Setup (Vite, Layout, GitHub Action, pytest, CLAUDE.md)
-- [ ] 1: Graph-Modell, SVG-Renderer, Editor (Maus), Schalter gerichtet/gewichtet
+- [x] 1: Graph-Modell, SVG-Renderer, Editor (Maus), Schalter gerichtet/gewichtet
+      (Ziehen = Kante, Shift + Ziehen = verschieben; Graph wird im localStorage gespeichert)
 - [ ] 2: Zufallsgenerator, Leeren
 - [ ] 3: Python-Infrastruktur + BFS + Tests
 - [ ] 4: Pyodide-Bridge (Worker, Laden, Fehler, Timeout)
