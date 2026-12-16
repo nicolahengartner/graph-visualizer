@@ -5,6 +5,7 @@ import { Graph } from "./model/graph";
 import { autoSave, loadSavedGraph } from "./model/storage";
 import { SvgRenderer } from "./render/svgRenderer";
 import { byId } from "./ui/dom";
+import { bindGeneratorControls } from "./ui/generatorControls";
 import { bindGraphControls } from "./ui/graphControls";
 
 const svg = byId<SVGSVGElement>("canvas");
@@ -46,4 +47,5 @@ const editor = new Editor({
 graph.subscribe(requestRender);
 autoSave(graph);
 bindGraphControls(graph);
+bindGeneratorControls(graph, svg);
 requestRender();

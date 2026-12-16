@@ -37,6 +37,8 @@
             <span>Weighted</span>
           </label>
 
+          <hr class="divider" />
+
           <div class="field">
             <div class="field-row">
               <label for="random-nodes">Nodes</label>
@@ -51,6 +53,11 @@
             </div>
             <input type="range" id="random-density" min="0" max="100" value="30" disabled />
           </div>
+          <label class="toggle" title="Directed: every node is reachable from node 0">
+            <input type="checkbox" id="toggle-connected" checked disabled />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span>Connected</span>
+          </label>
           <div class="button-row">
             <button class="btn" id="btn-random" disabled>Random graph</button>
             <button class="btn btn-ghost" id="btn-clear" disabled>Clear</button>
@@ -125,14 +132,14 @@
             Drag: edge · Shift + Drag: move · Double-click edge: weight · Del / Right-click: delete
           </p>
         </div>
-
-        <section class="log">
-          <h2 class="panel-title">Event log</h2>
-          <ol class="log-list" id="log-list">
-            <li class="log-empty">Run an algorithm to see its events here.</li>
-          </ol>
-        </section>
       </main>
+
+      <aside class="log">
+        <h2 class="panel-title">Event log</h2>
+        <ol class="log-list" id="log-list">
+          <li class="log-empty">Run an algorithm to see its events here.</li>
+        </ol>
+      </aside>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

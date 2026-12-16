@@ -109,7 +109,7 @@ Reserviert (folgt mit dem jeweiligen Algorithmus):
 - [x] 0: Setup (Vite, Layout, GitHub Action, pytest, CLAUDE.md)
 - [x] 1: Graph-Modell, SVG-Renderer, Editor (Maus), Schalter gerichtet/gewichtet
       (Ziehen = Kante, Shift + Ziehen = verschieben; Graph wird im localStorage gespeichert)
-- [ ] 2: Zufallsgenerator, Leeren
+- [x] 2: Zufallsgenerator, Leeren (Schalter "Connected": zusammenhängend bzw. gerichtet von 0 aus erreichbar)
 - [ ] 3: Python-Infrastruktur + BFS + Tests
 - [ ] 4: Pyodide-Bridge (Worker, Laden, Fehler, Timeout)
 - [ ] 5: Player (Snapshots, Play/Pause, Schritte, Speed), BFS animiert
