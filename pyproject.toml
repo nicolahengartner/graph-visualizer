@@ -1,0 +1,6 @@
+# Python tooling config. The algorithms themselves run in the browser via
+# Pyodide; this file only configures local testing with pytest.
+
+[tool.pytest.ini_options]
+pythonpath = ["python"]
+testpaths = ["python/tests"]

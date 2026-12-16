@@ -1,0 +1,50 @@
+/*
+ * Design tokens. Every color used anywhere in the app comes from here,
+ * including the algorithm state colors used by the SVG renderer.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0b0d12;
+  --surface: #11141b;
+  --surface-2: #171b24;
+  --surface-3: #1e2330;
+  --border: #232937;
+  --border-strong: #2f3647;
+
+  /* Text */
+  --text: #e6e9f0;
+  --text-muted: #8b93a7;
+  --text-faint: #5b6377;
+
+  /* Accent */
+  --accent: #6ea8ff;
+  --accent-strong: #8fbcff;
+  --accent-soft: rgba(110, 168, 255, 0.14);
+
+  /* Graph elements */
+  --node-fill: #1e2330;
+  --node-stroke: #4a5469;
+  --node-text: #e6e9f0;
+  --edge: #3d4558;
+  --grid-dot: #1c212c;
+
+  /* Algorithm states */
+  --state-discovered: #fbbf24;
+  --state-visited: #34d399;
+  --state-considered: #f472b6;
+  --state-selected: #6ea8ff;
+  --state-rejected: #4b5263;
+  --state-error: #f87171;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, Consolas, monospace;
+
+  /* Shape & motion */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --transition: 160ms ease;
+}
