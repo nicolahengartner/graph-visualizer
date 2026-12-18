@@ -42,6 +42,7 @@ def test_valid_events_pass(event):
     [
         ("visit 0", "expected an event dict"),
         ({"type": "explode"}, "unknown event type"),
+        ({"type": ["visit"], "node": 0}, "unknown event type"),
         ({"type": "visit"}, "missing field"),
         ({"type": "visit", "node": 0, "edge": 1}, "unexpected field"),
         (visit(9), "not a node"),

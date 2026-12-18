@@ -16,6 +16,8 @@ export class AlgorithmControls {
   private readonly hint = byId("algorithm-hint");
   private algorithms: AlgorithmInfo[] = [];
   private status: PythonStatus = { state: "loading" };
+  /** Increases with every structural change, to detect edits during a run. */
+  private graphVersion = 0;
 
   constructor(
     private readonly graph: Graph,
@@ -25,7 +27,10 @@ export class AlgorithmControls {
   ) {
     this.select.addEventListener("change", () => this.update());
     this.runButton.addEventListener("click", () => void this.run());
-    graph.subscribe(() => this.updateStartOptions());
+    graph.subscribe((change) => {
+      if (change === "structure") this.graphVersion++;
+      this.updateStartOptions();
+    });
     this.updateStartOptions();
   }
 
@@ -87,6 +92,13 @@ export class AlgorithmControls {
     this.update();
   }
 
+  /** "2–5" for undirected, "2→5" for directed edges. */
+  private edgeName(id: number): string {
+    const edge = this.graph.getEdge(id);
+    if (!edge) return `#${id}`;
+    return `${edge.source}${this.graph.directed ? "→" : "–"}${edge.target}`;
+  }
+
   private async run(): Promise<void> {
     const algorithm = this.selected;
     if (!algorithm) return;
@@ -97,9 +109,14 @@ export class AlgorithmControls {
 
     const start = algorithm.needsStart ? Number(this.startSelect.value) : null;
     this.log.showMessage(`Running ${algorithm.name}…`);
+    const version = this.graphVersion;
     const result: RunResult = await this.bridge.run(algorithm.id, this.graph.toJSON(), start);
+    if (version !== this.graphVersion) {
+      this.log.showMessage("The graph changed while the algorithm was running. Run it again.");
+      return;
+    }
     if (result.ok) {
-      this.log.showSteps(algorithm.name, result.steps);
+      this.log.showSteps(algorithm.name, result.steps, (id) => this.edgeName(id));
       this.onSteps(result.steps);
     } else {
       this.log.showError(result.error, result.traceback);

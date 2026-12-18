@@ -99,7 +99,7 @@ def validate_event(event: object, graph: Graph) -> None:
         raise EventError(f"expected an event dict, got {type(event).__name__}: {event!r}")
 
     event_type = event.get("type")
-    if event_type not in EVENT_FIELDS:
+    if not isinstance(event_type, str) or event_type not in EVENT_FIELDS:
         known = ", ".join(sorted(EVENT_FIELDS))
         raise EventError(f"unknown event type {event_type!r} (known: {known})")
 

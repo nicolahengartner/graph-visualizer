@@ -47,8 +47,11 @@ export interface AlgorithmInfo {
   supportsDirected: boolean;
 }
 
-/** One-line description of an event, for the log. */
-export function describeEvent(event: AlgorithmEvent): string {
+/**
+ * One-line description of an event, for the log.
+ * `edgeName` turns an edge id into something readable, e.g. "2–5".
+ */
+export function describeEvent(event: AlgorithmEvent, edgeName: (id: EdgeId) => string = (id) => `#${id}`): string {
   switch (event.type) {
     case "discover":
     case "visit":
@@ -59,7 +62,7 @@ export function describeEvent(event: AlgorithmEvent): string {
     case "select_edge":
     case "deselect_edge":
     case "reject_edge":
-      return `${event.type.replace("_edge", "")} edge #${event.edge}`;
+      return `${event.type.replace("_edge", "")} edge ${edgeName(event.edge)}`;
   }
 }
 

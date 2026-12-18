@@ -1,4 +1,5 @@
 import { describeEvent, type Step } from "../model/events";
+import type { EdgeId } from "../model/graph";
 import { byId } from "./dom";
 
 /**
@@ -57,7 +58,8 @@ export class EventLog {
     else if (item.bottom > list.bottom) this.list.scrollTop += item.bottom - list.bottom;
   }
 
-  showSteps(algorithmName: string, steps: Step[]): void {
+  /** @param edgeName turns an edge id into a readable name, e.g. "2–5" */
+  showSteps(algorithmName: string, steps: Step[], edgeName: (id: EdgeId) => string): void {
     const eventCount = steps.reduce((sum, step) => sum + step.length, 0);
     const header = item("log-header", `${algorithmName} · ${steps.length} steps · ${eventCount} events`);
 
@@ -70,7 +72,7 @@ export class EventLog {
 
       const events = span("log-events");
       for (const event of step) {
-        const line = span("log-event", describeEvent(event));
+        const line = span("log-event", describeEvent(event, edgeName));
         line.dataset.type = event.type;
         if (event.note) line.append(span("log-note", event.note));
         events.append(line);

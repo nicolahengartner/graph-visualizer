@@ -97,11 +97,16 @@ export class Player {
     this.seek(0);
   }
 
-  /** Jumps to the state after `index` steps. */
+  /** Jumps to the state after `index` steps. Playback continues from there, unless it is the end. */
   seek(index: number): void {
-    const clamped = Math.min(this.state.total, Math.max(0, index));
+    const total = this.state.total;
+    const clamped = Math.min(total, Math.max(0, index));
     if (clamped === this.index) return;
     this.index = clamped;
+    if (this.index >= total && this.playing) {
+      this.playing = false;
+      this.stopTimer();
+    }
     this.emit();
   }
 
@@ -116,8 +121,10 @@ export class Player {
 
   private scheduleNext(): void {
     this.timer = setTimeout(() => {
-      this.index++;
-      if (this.index >= this.state.total) this.playing = false;
+      const total = this.state.total;
+      // Never move past the last step, even if the index was changed meanwhile.
+      this.index = Math.min(this.index + 1, total);
+      if (this.index >= total) this.playing = false;
       this.emit();
       if (this.playing) this.scheduleNext();
     }, this.delay);

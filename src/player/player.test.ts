@@ -45,6 +45,23 @@ describe("Player", () => {
     expect(last.index).toBe(1);
   });
 
+  it("stops at the end when seeking there during playback", () => {
+    player.play();
+    vi.advanceTimersByTime(FASTEST_DELAY_MS);
+    player.seek(4);
+    vi.advanceTimersByTime(FASTEST_DELAY_MS * 10);
+    expect(last).toMatchObject({ index: 4, total: 4, playing: false });
+    expect(last.snapshot).toBeDefined();
+  });
+
+  it("keeps playing after seeking to an earlier step", () => {
+    player.play();
+    vi.advanceTimersByTime(FASTEST_DELAY_MS * 3);
+    player.seek(1);
+    vi.advanceTimersByTime(FASTEST_DELAY_MS);
+    expect(last).toMatchObject({ index: 2, playing: true });
+  });
+
   it("clamps stepping at both ends", () => {
     player.stepBack();
     expect(last.index).toBe(0);
